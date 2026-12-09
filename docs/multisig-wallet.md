@@ -1,6 +1,6 @@
 # MultiSigWallet — Design, Usage, and Security Analysis
 
-This document describes the architecture, deployment, interaction workflow, security properties, and broader role of [MultiSigWallet.sol](file:///Users/veinhorn/Projects/EHU/CryptoAndBC/contracts/MultiSigWallet.sol), implemented according to [multisig-wallet-requirements.md](file:///Users/veinhorn/Projects/EHU/CryptoAndBC/docs/requirements/multisig-wallet-requirements.md).
+This document describes the architecture, deployment, interaction workflow, security properties, and broader role of [MultiSigWallet.sol](../contracts/MultiSigWallet.sol), implemented according to [multisig-wallet-requirements.md](requirements/multisig-wallet-requirements.md).
 
 ---
 
@@ -73,7 +73,7 @@ constructor(address[3] memory _owners) payable
 
 ### Hardhat 3 + `viem` Example
 
-The repository uses Hardhat 3 with `@nomicfoundation/hardhat-toolbox-viem` (configured in [hardhat.config.ts](file:///Users/veinhorn/Projects/EHU/CryptoAndBC/hardhat.config.ts)). Below is a complete example of deploying and interacting with `MultiSigWallet`:
+The repository uses Hardhat 3 with `@nomicfoundation/hardhat-toolbox-viem` (configured in [hardhat.config.ts](../hardhat.config.ts)). Below is a complete example of deploying and interacting with `MultiSigWallet`:
 
 ```ts
 import { network } from "hardhat";
@@ -137,13 +137,13 @@ const [to, value, executed, confirmations] = await wallet.read.getTransaction([0
 
 | Threat / Edge Case | Mitigation in `MultiSigWallet.sol` | Verified By |
 | --- | --- | --- |
-| **Reentrancy on ETH transfer** | `executeTransaction` follows the **Checks-Effects-Interactions (CEI)** pattern (`txn.executed = true` before `.call{value: ...}("")`) and is additionally protected by OpenZeppelin's `ReentrancyGuard` (`nonReentrant`). | `test_ReentrancyIsBlocked` in [MultiSigWallet.t.sol](file:///Users/veinhorn/Projects/EHU/CryptoAndBC/contracts/MultiSigWallet.t.sol) |
-| **Failed ETH transfer locking funds** | If `txn.to.call{value: txn.value}("")` returns `false`, `executeTransaction` reverts with `TransferFailed(_txId)`. The EVM atomically rolls back `txn.executed = true`, so the transaction is never marked executed on failure. | `test_FailedTransferDoesNotMarkExecuted` in [MultiSigWallet.t.sol](file:///Users/veinhorn/Projects/EHU/CryptoAndBC/contracts/MultiSigWallet.t.sol) |
+| **Reentrancy on ETH transfer** | `executeTransaction` follows the **Checks-Effects-Interactions (CEI)** pattern (`txn.executed = true` before `.call{value: ...}("")`) and is additionally protected by OpenZeppelin's `ReentrancyGuard` (`nonReentrant`). | `test_ReentrancyIsBlocked` in [MultiSigWallet.t.sol](../contracts/MultiSigWallet.t.sol) |
+| **Failed ETH transfer locking funds** | If `txn.to.call{value: txn.value}("")` returns `false`, `executeTransaction` reverts with `TransferFailed(_txId)`. The EVM atomically rolls back `txn.executed = true`, so the transaction is never marked executed on failure. | `test_FailedTransferDoesNotMarkExecuted` in [MultiSigWallet.t.sol](../contracts/MultiSigWallet.t.sol) |
 | **Double execution / replay** | `notExecuted(_txId)` modifier rejects any call to `confirmTransaction`, `revokeConfirmation`, or `executeTransaction` once `executed == true`. | `test_ExecuteRevertsIfAlreadyExecuted`, `test_RevokeRevertsIfAlreadyExecuted` |
 | **Duplicate owners at deployment** | Constructor checks `isOwner[owner]` for each of the 3 addresses and reverts with `DuplicateOwner(owner)` if repeated. | `test_ConstructorRevertsOnDuplicateOwner` |
 | **Duplicate confirmations** | `notConfirmed(_txId)` modifier checks `isConfirmed[_txId][msg.sender]` and reverts with `TxAlreadyConfirmed(_txId)`. | `test_ConfirmRevertsOnDuplicateConfirmation` |
 | **Zero-address errors** | Constructor rejects `address(0)` owners (`ZeroAddress()`); `submitTransaction` rejects `address(0)` recipients (`ZeroAddress()`). | `test_ConstructorRevertsOnZeroAddress`, `test_SubmitTransactionRevertsForZeroRecipient` |
-| **Unauthorized access** | `onlyOwner` modifier restricts submission, confirmation, revocation, and execution strictly to the 3 registered owners (`NotOwner()`). | `test_SubmitTransactionRevertsForNonOwner`, `test_ConfirmRevertsForNonOwner`, and [MultiSigWallet.ts](file:///Users/veinhorn/Projects/EHU/CryptoAndBC/test/MultiSigWallet.ts) |
+| **Unauthorized access** | `onlyOwner` modifier restricts submission, confirmation, revocation, and execution strictly to the 3 registered owners (`NotOwner()`). | `test_SubmitTransactionRevertsForNonOwner`, `test_ConfirmRevertsForNonOwner`, and [MultiSigWallet.ts](../test/MultiSigWallet.ts) |
 | **Execution below threshold** | `executeTransaction` checks `txn.confirmations >= REQUIRED_CONFIRMATIONS` (2), including after a confirmation has been revoked. | `test_RevokeConfirmationPreventsExecution` |
 
 ### Design & Scope Trade-Offs
