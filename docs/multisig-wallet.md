@@ -131,6 +131,27 @@ const [to, value, executed, confirmations] = await wallet.read.getTransaction([0
   npx hardhat test contracts/MultiSigWallet.t.sol test/MultiSigWallet.ts --coverage
   ```
 
+### Deploying to Sepolia
+
+The repository is pre-configured for Sepolia (`chainId: 11155111`) in [hardhat.config.ts](../hardhat.config.ts) using Hardhat Keystore (`SEPOLIA_RPC_URL`, `SEPOLIA_PRIVATE_KEY`, `ETHERSCAN_API_KEY`) and Hardhat Ignition ([MultiSigWallet.ts](../ignition/modules/MultiSigWallet.ts)).
+
+1. **Copy the parameters template** ([sepolia-multisig.example.json](../ignition/parameters/sepolia-multisig.example.json)) and replace the placeholder addresses with 3 unique, non-zero Sepolia addresses (control at least 2 of them to test the 2-of-3 flow):
+   ```bash
+   cp ignition/parameters/sepolia-multisig.example.json ignition/parameters/sepolia-multisig.json
+   ```
+2. **Deploy and verify on Etherscan**:
+   ```bash
+   npx hardhat ignition deploy ignition/modules/MultiSigWallet.ts \
+     --network sepolia \
+     --parameters ignition/parameters/sepolia-multisig.json \
+     --verify
+   ```
+3. **Manual testing on Sepolia Etherscan**:
+   - Open the deployed contract on `https://sepolia.etherscan.io/address/<DEPLOYED_ADDRESS>`.
+   - In **Read Contract**, verify `getOwners()` and `REQUIRED_CONFIRMATIONS()` (`2`).
+   - Send a small amount of Sepolia ETH to the contract address to trigger `receive()` and emit `Deposit`.
+   - In **Write Contract**, connect **Owner 1** and call `submitTransaction(recipient, amountInWei)`, connect **Owner 2** and call `confirmTransaction(0)`, then call `executeTransaction(0)` from any owner.
+
 ---
 
 ## 3. Security Considerations & Addressed Vulnerabilities

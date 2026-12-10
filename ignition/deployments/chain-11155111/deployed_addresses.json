@@ -1,4 +1,5 @@
 {
   "CounterModule#Counter": "0xECeD717D9E635FFcB40fD62Ec841186216142602",
-  "GreeterModule#Greeter": "0x31FCc5a4F2308032DD0286d8fa685557b6be7f1E"
+  "GreeterModule#Greeter": "0x31FCc5a4F2308032DD0286d8fa685557b6be7f1E",
+  "MultiSigWalletModule#MultiSigWallet": "0xde53d194d672fBa2331b0A7f6c7925F09B22E106"
 }
